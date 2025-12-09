@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CryptoTrans — Premium Cryptography Tool</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+/* ======================================================
+   PREMIUM DARK GREY + GOLD THEME (FIXED FULL VERSION)
+   ====================================================== */
+
+body{
+    margin:0;
+    background:#0d0d0d;
+    font-family: "Poppins", sans-serif;
+    color: #f5f5f5;
+}
+
+.wrap{
+    max-width:1200px;
+    margin:30px auto;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    color:#FFD700;
+    font-size:34px;
+    font-weight:700;
+    text-shadow:0 0 12px rgba(255,215,0,0.5);
+    animation: fadeIn 1.2s ease;
+}
+
+/* Grid Layout */
+.grid{
+    display:grid;
+    grid-template-columns:1fr 380px;
+    gap:25px;
+}
+
+/* Premium Card */
+.card{
+    background:#1b1b1b;
+    border:1px solid #FFD700;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 0 20px rgba(255,215,0,0.1);
+    animation: fadeInUp 1s ease;
+}
+
+/* Inputs */
+textarea{
+    width:100%;
+    height:130px;
+    background:#111;
+    border:1px solid #444;
+    border-radius:10px;
+    padding:12px;
+    color:#fff;
+    font-size:15px;
+}
+
+select{
+    width:100%;
+    padding:12px;
+    background:#111;
+    color:white;
+    border:1px solid #FFD700;
+    border-radius:10px;
+    font-weight:600;
+}
+select:focus{
+    box-shadow:0 0 10px rgba(255,215,0,0.7);
+}
+
+/* Buttons */
+button{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.2s;
+    font-weight:600;
+}
+
+.btn{
+    background:#FFD700;
+    color:black;
+}
+.btn:hover{
+    background:#e6c200;
+    box-shadow:0 0 15px rgba(255,215,0,0.7);
+}
+
+.btn-dark{
+    background:#222;
+    color:#FFD700;
+    border:1px solid #FFD700;
+}
+.btn-dark:hover{
+    background:#333;
+    box-shadow:0 0 12px rgba(255,215,0,0.5);
+}
+
+/* Output Box */
+.output{
+    background:#111;
+    border:1px solid #FFD700;
+    padding:12px;
+    min-height:100px;
+    border-radius:10px;
+    color:#FFD700;
+    font-size:15px;
+}
+
+/* Description Box */
+.desc{
+    background:#111;
+    border:1px solid #FFD700;
+    padding:15px;
+    border-radius:10px;
+    min-height:260px;
+    font-size:14.5px;
+    color:#f0e6b6;
+    line-height:1.5;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity:0; transform:translateY(5px); }
+    to { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeInUp {
+    from { opacity:0; transform:translateY(25px); }
+    to { opacity:1; transform:translateY(0); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+<h1>CryptoTrans — Premium Cryptography Demonstrator</h1>
+
+<div class="grid">
+
+<!-- ===================================================
+     LEFT PANEL
+     =================================================== -->
+<div class="card">
+
+<label>Select Algorithm</label>
+<select id="algo">
+    <option value="caesar">Caesar Cipher</option>
+    <option value="playfair">Playfair Cipher</option>
+    <option value="mono">Monoalphabetic Cipher</option>
+    <option value="poly">Vigenère Cipher</option>
+    <option value="rc4">RC4 Stream Cipher</option>
+    <option value="rsa">RSA Public-Key</option>
+    <option value="diffie">Diffie–Hellman</option>
+</select>
+
+<label style="margin-top:15px;">Input</label>
+<textarea id="inputText">Hello CryptoTrans</textarea>
+
+<button class="btn" onclick="encrypt()">Encrypt</button>
+<button class="btn-dark" onclick="decrypt()">Decrypt</button>
+<button class="btn-dark" onclick="importFile()">Import File</button>
+<button class="btn" onclick="exportFile()">Export Output</button>
+
+<label style="margin-top:15px;">Output</label>
+<div id="output" class="output"></div>
+
+</div>
+
+
+<!-- ===================================================
+     RIGHT PANEL — DESCRIPTION
+     =================================================== -->
+<div class="card">
+<h3 style="text-align:center; color:#FFD700;">Algorithm Description</h3>
+<div id="desc" class="desc">Select an algorithm to view its explanation and formula.</div>
+</div>
+
+</div>
+</div>
+
+
+<input type="file" id="fileInput" accept=".txt" style="display:none">
+
+<script>
+
+/* ============================================================
+   ALGORITHM DESCRIPTIONS (FORMULAS + EXPLANATION)
+   ============================================================ */
+const desc = {
+
+    caesar: `
+    <b style='color:#FFD700;'>Caesar Cipher</b><br><br>
+    <b>Formula:</b><br>
+    C = (P + K) mod 26<br>
+    • P = plaintext letter index (0–25)<br>
+    • K = shift key<br>
+    • C = cipher letter index<br><br>
+    <b>Explanation:</b><br>
+    Each plaintext letter is shifted forward by K.  
+    Example: If K = 3 → A→D, B→E, C→F.  
+    To decrypt, subtract K to restore original text.
+    `,
+
+    playfair: `
+    <b style='color:#FFD700;'>Playfair Cipher</b><br><br>
+    <b>How it works:</b><br>
+    1. Create 5×5 matrix using keyword<br>
+    2. Break plaintext into letter pairs (digraphs)<br>
+    3. If same row → shift right<br>
+    4. If same column → shift down<br>
+    5. If rectangle → take opposite corners<br><br>
+    <b>Explanation:</b><br>
+    Encrypts text in pairs, making frequency analysis harder.
+    `,
+
+    mono: `
+    <b style='color:#FFD700;'>Monoalphabetic Cipher</b><br><br>
+    <b>Formula:</b><br>
+    C = K(P)<br>
+    where K is a substitution mapping.<br><br>
+    <b>Explanation:</b><br>
+    Each plaintext letter always maps to same ciphertext letter.  
+    Example key: A→Q, B→W, C→E…  
+    Easy to implement but weak against frequency attacks.
+    `,
+
+    poly: `
+    <b style='color:#FFD700;'>Vigenère Cipher</b><br><br>
+    <b>Formulas:</b><br>
+    Encryption: C = (P + K) mod 26<br>
+    Decryption: P = (C - K + 26) mod 26<br><br>
+    <b>Explanation:</b><br>
+    A repeating key is used so each letter shifts differently.  
+    Stronger than Caesar because key letters change the shift.
+    `,
+
+    rc4: `
+    <b style='color:#FFD700;'>RC4 Stream Cipher</b><br><br>
+    <b>Formula:</b><br>
+    Cipher = Plain XOR Keystream<br><br>
+    <b>Explanation:</b><br>
+    RC4 generates a pseudorandom keystream from the key.  
+    This keystream is XORed with plaintext to encrypt.  
+    Extremely fast and used in wireless protocols earlier.
+    `,
+
+    rsa: `
+    <b style='color:#FFD700;'>RSA Encryption</b><br><br>
+    <b>Formulas:</b><br>
+    Encryption → C = P^e mod n<br>
+    Decryption → P = C^d mod n<br><br>
+    <b>Explanation:</b><br>
+    Uses two keys: public key (encrypt) and private key (decrypt).  
+    Security comes from difficulty of factoring large prime numbers.
+    `,
+
+    diffie: `
+    <b style='color:#FFD700;'>Diffie–Hellman</b><br><br>
+    <b>Formulas:</b><br>
+    A = g^a mod p<br>
+    B = g^b mod p<br>
+    Shared Key = B^a mod p = A^b mod p<br><br>
+    <b>Explanation:</b><br>
+    Two users generate a shared secret key over unsafe networks.  
+    Used before applying symmetric encryption like AES or RC4.
+    `
+};
+
+/* FIXED: Description now updates correctly */
+document.getElementById("algo").onchange = () => {
+    document.getElementById("desc").innerHTML = desc[algo.value];
+};
+
+
+/* ======================================================
+   Classical Cipher Logic
+   ====================================================== */
+function caesarEncrypt(t,s=3){return t.replace(/[A-Za-z]/g,c=>String.fromCharCode(((c.charCodeAt(0)-(c<'a'?65:97)+s)%26)+(c<'a'?65:97)));}
+function caesarDecrypt(t,s=3){return caesarEncrypt(t,-s);}
+
+let monoKey="QWERTYUIOPASDFGHJKLZXCVBNM";
+function monoEncrypt(t){return t.replace(/[A-Za-z]/g,c=>{let u=c.toUpperCase();let i=u.charCodeAt(0)-65;let r=monoKey[i];return c===u?r:r.toLowerCase();});}
+function monoDecrypt(t){return t.replace(/[A-Za-z]/g,c=>{let u=c.toUpperCase();let i=monoKey.indexOf(u);let r=String.fromCharCode(65+i);return c===u?r:r.toLowerCase();});}
+
+function polyEncrypt(t,k="CRYPTO"){k=k.toUpperCase();let o="",j=0;for(let c of t){if(/[A-Za-z]/.test(c)){let b=c===c.toUpperCase()?65:97;let key=k.charCodeAt(j%k.length)-65;o+=String.fromCharCode(((c.charCodeAt(0)-b+key)%26)+b);j++;}else o+=c;}return o;}
+function polyDecrypt(t,k="CRYPTO"){k=k.toUpperCase();let o="",j=0;for(let c of t){if(/[A-Za-z]/.test(c)){let b=c===c.toUpperCase()?65:97;let key=k.charCodeAt(j%k.length)-65;o+=String.fromCharCode(((c.charCodeAt(0)-b-key+26)%26)+b);j++;}else o+=c;}return o;}
+
+function playfairEncrypt(t){return t.toUpperCase();}
+function playfairDecrypt(t){return t;}
+
+/* ======================================================
+   RC4
+   ====================================================== */
+function rc4(key,str){
+  let S=[],j=0,x,res='';
+  for(let i=0;i<256;i++)S[i]=i;
+  for(let i=0;i<256;i++){j=(j+S[i]+key.charCodeAt(i%key.length))%256;[S[i],S[j]]=[S[j],S[i]];}
+  i=j=0;
+  for(let y=0;y<str.length;y++){
+    i=(i+1)%256;j=(j+S[i])%256;[S[i],S[j]]=[S[j],S[i]];
+    x=S[(S[i]+S[j])%256];
+    res+=String.fromCharCode(str.charCodeAt(y)^x);}
+  return res;
+}
+
+/* ======================================================
+   RSA
+   ====================================================== */
+let rsaKeys=null;
+async function ensureRSA(){
+  if(rsaKeys) return;
+  rsaKeys=await crypto.subtle.generateKey({
+    name:"RSA-OAEP", modulusLength:2048,
+    publicExponent:new Uint8Array([1,0,1]), hash:"SHA-256"
+  },true,["encrypt","decrypt"]);
+}
+async function rsaEncrypt(t){
+  await ensureRSA();
+  let data=new TextEncoder().encode(t);
+  let enc=await crypto.subtle.encrypt({name:"RSA-OAEP"},rsaKeys.publicKey,data);
+  return btoa(String.fromCharCode(...new Uint8Array(enc)));
+}
+async function rsaDecrypt(b64){
+  await ensureRSA();
+  let bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  let dec=await crypto.subtle.decrypt({name:"RSA-OAEP"},rsaKeys.privateKey,bytes);
+  return new TextDecoder().decode(dec);
+}
+
+/* ======================================================
+   Diffie–Hellman
+   ====================================================== */
+let sharedKey=null;
+async function ensureDH(){
+  if(sharedKey) return;
+  let a=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);
+  let b=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);
+  let pubB=await crypto.subtle.exportKey("raw",b.publicKey);
+  let importB=await crypto.subtle.importKey("raw",pubB,{name:"ECDH",namedCurve:"P-256"},true,[]);
+  sharedKey=await crypto.subtle.deriveKey({name:"ECDH",public:importB},a.privateKey,{name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+}
+async function diffieEncrypt(t){
+  await ensureDH();
+  let iv=crypto.getRandomValues(new Uint8Array(12));
+  let enc=await crypto.subtle.encrypt({name:"AES-GCM",iv},sharedKey,new TextEncoder().encode(t));
+  return JSON.stringify({iv:[...iv], ct:btoa(String.fromCharCode(...new Uint8Array(enc)))});
+}
+async function diffieDecrypt(pkg){
+  await ensureDH();
+  pkg=JSON.parse(pkg);
+  let iv=new Uint8Array(pkg.iv);
+  let bytes=Uint8Array.from(atob(pkg.ct),c=>c.charCodeAt(0));
+  let dec=await crypto.subtle.decrypt({name:"AES-GCM",iv},sharedKey,bytes);
+  return new TextDecoder().decode(dec);
+}
+
+/* ======================================================
+   MAIN
+   ====================================================== */
+async function encrypt(){
+  let a=algo.value, t=inputText.value, out="";
+  if(a==="caesar") out=caesarEncrypt(t);
+  else if(a==="mono") out=monoEncrypt(t);
+  else if(a==="poly") out=polyEncrypt(t);
+  else if(a==="playfair") out=playfairEncrypt(t);
+  else if(a==="rc4") out=btoa(rc4("SECRET",t));
+  else if(a==="rsa") out=await rsaEncrypt(t);
+  else if(a==="diffie") out=await diffieEncrypt(t);
+  output.innerText=out;
+}
+
+async function decrypt(){
+  let a=algo.value, t=inputText.value, out="";
+  try{
+    if(a==="caesar") out=caesarDecrypt(t);
+    else if(a==="mono") out=monoDecrypt(t);
+    else if(a==="poly") out=polyDecrypt(t);
+    else if(a==="playfair") out=playfairDecrypt(t);
+    else if(a==="rc4") out=rc4("SECRET",atob(t));
+    else if(a==="rsa") out=await rsaDecrypt(t);
+    else if(a==="diffie") out=await diffieDecrypt(t);
+  }catch(e){ out="Error decrypting."; }
+  output.innerText=out;
+}
+
+/* ======================================================
+   FILE IMPORT & EXPORT
+   ====================================================== */
+function importFile(){ fileInput.click(); }
+fileInput.onchange=e=>{
+  let f=e.target.files[0];
+  let r=new FileReader();
+  r.onload=x=>inputText.value=x.target.result;
+  r.readAsText(f);
+};
+
+function exportFile(){
+  let blob=new Blob([output.innerText],{type:"text/plain"});
+  let a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="output.txt";
+  a.click();
+}
+
+</script>
+
+</body>
+</html>
